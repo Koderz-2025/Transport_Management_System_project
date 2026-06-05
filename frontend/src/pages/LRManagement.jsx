@@ -36,9 +36,9 @@ export default function LRManagement() {
   const fetchRelatedData = async () => {
     try {
       const [vRes, dRes, eRes] = await Promise.all([
-        axios.get("http://127.0.0.1:8000/api/vehicles/"),
-        axios.get("http://127.0.0.1:8000/api/drivers/"),
-        axios.get("http://127.0.0.1:8000/api/eway-bills/")
+        axios.get("https://transport.koderzgroup.com/api/vehicles/"),
+        axios.get("https://transport.koderzgroup.com/api/drivers/"),
+        axios.get("https://transport.koderzgroup.com/api/eway-bills/")
       ]);
       setVehicles(vRes.data || []);
       setDrivers(dRes.data || []);
@@ -50,7 +50,7 @@ export default function LRManagement() {
 
   const fetchLRs = async () => {
     try {
-      const res = await axios.get("http://127.0.0.1:8000/api/lr-bilty/");
+      const res = await axios.get("https://transport.koderzgroup.com/api/lr-bilty/");
       const mapped = res.data.map(item => ({
         id: item.lr_id,
         lrNumber: item.lr_number || "",
@@ -112,7 +112,7 @@ export default function LRManagement() {
         eway: newBill.eway || null,
         status: newBill.status === "in-transit" ? "In-Transit" : newBill.status.charAt(0).toUpperCase() + newBill.status.slice(1)
       };
-      await axios.post("http://127.0.0.1:8000/api/lr-bilty/", payload);
+      await axios.post("https://transport.koderzgroup.com/api/lr-bilty/", payload);
       fetchLRs();
       setShowCreate(false);
       setCurrentPage(1);
@@ -149,7 +149,7 @@ export default function LRManagement() {
         eway: updated.eway || null,
         status: updated.status === "in-transit" ? "In-Transit" : updated.status.charAt(0).toUpperCase() + updated.status.slice(1)
       };
-      await axios.put(`http://127.0.0.1:8000/api/lr-bilty/${updated.id}/`, payload);
+      await axios.put(`https://transport.koderzgroup.com/api/lr-bilty/${updated.id}/`, payload);
       fetchLRs();
       setShowEdit(false);
       setSelectedLR(null);
@@ -161,7 +161,7 @@ export default function LRManagement() {
   const handleDeleteConfirmed = async () => {
     if (!selectedLR) return;
     try {
-      await axios.delete(`http://127.0.0.1:8000/api/lr-bilty/${selectedLR.id}/`);
+      await axios.delete(`https://transport.koderzgroup.com/api/lr-bilty/${selectedLR.id}/`);
       fetchLRs();
       setShowDelete(false);
       setSelectedLR(null);
@@ -180,7 +180,7 @@ export default function LRManagement() {
     else nextStatus = "Pending";
 
     try {
-      await axios.patch(`http://127.0.0.1:8000/api/lr-bilty/${id}/`, { status: nextStatus });
+      await axios.patch(`https://transport.koderzgroup.com/api/lr-bilty/${id}/`, { status: nextStatus });
       fetchLRs();
       setMenuOpenFor(null);
     } catch(err) {
@@ -399,21 +399,37 @@ export default function LRManagement() {
             <span className="font-medium">{Math.min(indexOfLast, lrData.length)}</span> of{" "}
             <span className="font-medium">{lrData.length}</span> results
           </p>
-          <div className="flex gap-2">
-            {Array.from({ length: totalPages }, (_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentPage(index + 1)}
-                className={`px-3 py-1 text-sm rounded-md transition-colors ${
-                  currentPage === index + 1
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                {index + 1}
-              </button>
-            ))}
-          </div>
+         <div className="flex items-center gap-3">
+
+           <button
+             onClick={() => setCurrentPage(currentPage - 1)}
+             disabled={currentPage === 1}
+             className={`px-4 py-2 rounded-lg border ${
+               currentPage === 1
+                 ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                 : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            Previous
+          </button>
+
+          <span className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium">
+            {currentPage}
+          </span>
+
+          <button
+            onClick={() => setCurrentPage(currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className={`px-4 py-2 rounded-lg border ${
+              currentPage === totalPages
+                ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            Next
+          </button>
+
+        </div>
         </div>
       </div>
 
